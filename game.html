@@ -10175,6 +10175,20 @@ html[data-touch-scheme="buttons"] .tc-btn[data-btn="gas"],
     if (patched || !story || typeof story.startStage !== 'function') return;
     patched = true;
 
+    // نجوم القيم: الشاشة بتتبني قبل ما طبقة القيم تتظبط، فبنعيد بناءها بعد التظبيط
+    function refreshValues() {
+      try { if (story.els && story.els.values) story.buildValues(); } catch (e) {}
+    }
+    setTimeout(refreshValues, 1200);
+    if (typeof story.show === 'function') {
+      var show = story.show.bind(story);
+      story.show = function (name) {
+        var r = show(name);
+        if (name === 'values') setTimeout(refreshValues, 80);
+        return r;
+      };
+    }
+
     var startStage = story.startStage.bind(story);
     story.startStage = function (idx) {
       var s = findByStage(idx);
